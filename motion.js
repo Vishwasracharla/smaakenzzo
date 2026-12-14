@@ -9,6 +9,8 @@
   gsap.registerPlugin(ScrollTrigger);
 
   let lenis = null;
+  const menu = document.querySelector('.nav__menu');
+  const closeMenu = () => { if (menu && menu.open) menu.open = false; if (lenis) lenis.start(); };
   if (window.Lenis) {
     lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
@@ -19,10 +21,16 @@
       const el = id === '#top' ? 0 : document.querySelector(id);
       if (el === null) return;
       e.preventDefault();
-      lenis.scrollTo(el, { offset: -76, duration: 1.4 });
+      closeMenu(); // the open menu paused Lenis; restart it first or scrollTo does nothing
+      lenis.scrollTo(el, { offset: -76, duration: 1.4, force: true });
     }));
-    const menu = document.querySelector('.nav__menu');
     if (menu) menu.addEventListener('toggle', () => (menu.open ? lenis.stop() : lenis.start()));
+  }
+  // menu: close after a link is tapped, on Escape, and when tapping outside it (works with or without Lenis)
+  if (menu) {
+    menu.addEventListener('click', (e) => { if (e.target.closest('.nav__sheet a')) closeMenu(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+    document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) closeMenu(); });
   }
 
   const split = (el, cls, inner) => {
